@@ -19,6 +19,7 @@
   --n:light-dark(#d5ecea,#1d3a39);--nk:light-dark(#22605c,#a3dcd7);
   --v:light-dark(#e7e2f5,#2e2848);--vk:light-dark(#4e4189,#c6bcf0);
   --a:light-dark(#f6ead0,#3d321a);--ak:light-dark(#7a5a14,#e8ca85);
+  --t:light-dark(#dfe3f0,#232a45);--tk:light-dark(#1f2a55,#bac5f2);
   --f:light-dark(#f1f1f4,#24232e);--fk:light-dark(#444,#c4c4c4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -49,12 +50,13 @@ button:disabled{opacity:.4;cursor:default}
 .draw{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
 .draw label{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
 select{font:16px "IBM Plex Sans";min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
-.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.tray{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .col h3{margin:0 0 8px;font:600 14px/1.2 "IBM Plex Sans";color:var(--mute)}
 .col .row{min-height:52px}
 .tile{border:0;border-radius:4px;min-height:44px;padding:0 12px;font:500 17px "IBM Plex Sans",sans-serif;cursor:pointer;white-space:nowrap}
 .tile.n{background:var(--n);color:var(--nk)}.tile.v{background:var(--v);color:var(--vk)}
-.tile.a{background:var(--a);color:var(--ak)}.tile.f{background:var(--f);color:var(--fk);font-weight:400}
+.tile.a{background:var(--a);color:var(--ak)}.tile.t{background:var(--t);color:var(--tk)}.tile.f{background:var(--f);color:var(--fk);font-weight:400}
 .tile.used{opacity:.3;cursor:default}
 .fill{margin:18px 0 6px}.fill h3{margin:0 0 8px;font:600 14px "IBM Plex Sans";color:var(--mute)}
 .fill .tile{min-height:38px;font-size:15px;padding:0 10px}
@@ -82,7 +84,7 @@ details textarea{width:100%;min-height:80px;font:14px/1.4 "IBM Plex Sans";border
 <header><b>Preprint Remix</b><span>an arXiv-style title game · astro-ph / stat.ML vocabulary</span></header>
 <main>
 <h1>Draw words, then write the paper nobody asked for</h1>
-<p class="lede">Pull a random handful of nouns, verbs and adjectives from the astro-ph and ML preprint lexicon, then tap them into order — add connectors as needed — to build a plausible (or gloriously implausible) new title.</p>
+<p class="lede">Pull a random handful of nouns, verbs, adjectives and telescope names from the astro-ph and ML preprint lexicon, then tap them into order — add connectors as needed — to build a plausible (or gloriously implausible) new title.</p>
 
 <section class="build" aria-label="Your title">
   <div class="meta"><span class="id" id="aid"></span><span>[astro-ph.CO]</span><span>Title:</span></div>
@@ -108,6 +110,7 @@ details textarea{width:100%;min-height:80px;font:14px/1.4 "IBM Plex Sans";border
   <div class="col"><h3>Nouns</h3><div class="row" id="trayN"></div></div>
   <div class="col"><h3>Verbs</h3><div class="row" id="trayV"></div></div>
   <div class="col"><h3>Adjectives</h3><div class="row" id="trayA"></div></div>
+  <div class="col"><h3>Telescopes &amp; surveys</h3><div class="row" id="trayT"></div></div>
 </div>
 
 <div class="fill">
@@ -126,6 +129,7 @@ details textarea{width:100%;min-height:80px;font:14px/1.4 "IBM Plex Sans";border
   <label>Nouns<textarea id="eN"></textarea></label>
   <label>Verbs<textarea id="eV"></textarea></label>
   <label>Adjectives<textarea id="eA"></textarea></label>
+  <label>Telescopes &amp; surveys<textarea id="eT"></textarea></label>
   <button id="applyLists">Use these lists</button> <button id="resetLists">Reset to defaults</button>
 </details>
 </main>
@@ -136,15 +140,16 @@ details textarea{width:100%;min-height:80px;font:14px/1.4 "IBM Plex Sans";border
 const DEF={
 N:"CMB,glitch,black hole,dark matter,dark energy,galaxy,cluster,quasar,neutrino,lensing,supernova,transient,redshift,power spectrum,halo,filament,void,inflation,axion,emulator,likelihood,posterior,prior,simulation,survey,catalogue,light curve,photometry,spectrum,bispectrum,Hubble tension,baryon,feedback,pulsar,magnetar,FRB,gravitational wave,merger,accretion disk,jet,exoplanet,cosmic web,foreground,systematic,covariance,anomaly,neural network,transformer,diffusion model,normalizing flow,embedding,kernel,degeneracy,null test,Universe,phase transition,reionization,dust,beam,telescope",
 V:"infer/inferring,classify/classifying,detect/detecting,constrain/constraining,measure/measuring,forecast/forecasting,model/modelling,simulate/simulating,emulate/emulating,probe/probing,map/mapping,reconstruct/reconstructing,marginalize/marginalizing,calibrate/calibrating,denoise/denoising,disentangle/disentangling,unveil/unveiling,resolve/resolving,break/breaking,revisit/revisiting,rule out/ruling out,stack/stacking,cross-correlate/cross-correlating,learn/learning,compress/compressing,mitigate/mitigating,search/searching,test/testing,bound/bounding,tame/taming,decode/decoding,unify/unifying,hunt/hunting,predict/predicting,sample/sampling,weigh/weighing",
+T:"Rubin,LSST,Euclid,JWST,Roman,Hubble,Planck,WMAP,COBE,ACT,SPT,Simons Observatory,CMB-S4,LiteBIRD,BICEP,CCAT,FYST,DESI,SDSS,BOSS,DES,KiDS,HSC,Subaru,Gaia,Chandra,XMM-Newton,eROSITA,Fermi,Swift,TESS,Kepler,Spitzer,Herschel,SPHEREx,ZTF,Pan-STARRS,4MOST,ALMA,SKA,CHIME,LOFAR,MeerKAT,ASKAP,VLA,EHT,FAST,GBT,LIGO,Virgo,KAGRA,LISA,NANOGrav,IceCube,Keck,VLT,ELT,GMT,TMT,2MASS,WISE,GALEX,GAMA,eBOSS,UNIONS,CFHTLenS,COSMOS,CANDELS,GOODS,HETDEX,J-PAS,DELVE,ATLAS,NVSS,FIRST,RACS,WALLABY,Legacy Surveys,PFS",
 A:"microwave,sharp,sparse,large,small-scale,non-Gaussian,primordial,ultralight,self-interacting,fuzzy,warm,cold,hot,dusty,faint,bright,massive,compact,anomalous,robust,Bayesian,differentiable,simulation-based,field-level,neural,stochastic,hierarchical,unbiased,precise,fast,scalable,blind,joint,tomographic,spectroscopic,photometric,early,late-time,high-redshift,cosmic,gravitational,magnetized,turbulent,minimal,optimal,unexpected,elusive,hidden,empirical"
 };
-const FILL=["of","the","a","with","in","for","from","and","on","at","to","beyond","via","using","toward","through","without","is","all you need",":","?","—","I.","II.","a new","first"];
+const FILL=["of","the","a","with","in","for","from","and","on","at","to","beyond","via","using","toward","through","without","is","all you need",":","?","—","I.","II.","a new","first","we","our","us","I","my","you","your","they","their","let's","here","this","this paper","this work","here we","we show","we present","we propose","we find","we argue","we revisit","our own","et al.","Paper I","Paper II","!"];
 let L={}, tray=[], title=[], sel=-1, uid=0, saved=[], dragI=-1;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const parse=(s)=>s.split(",").map(x=>x.trim()).filter(Boolean);
-function loadLists(src){L.N=parse(src.N);L.A=parse(src.A);L.V=parse(src.V).map(x=>{const [b,g]=x.split("/").map(y=>y.trim());return {b,g:g||b+"ing"}});
-  $("eN").value=src.N;$("eV").value=src.V;$("eA").value=src.A}
+function loadLists(src){L.N=parse(src.N);L.A=parse(src.A);L.T=parse(src.T||"");L.V=parse(src.V).map(x=>{const [b,g]=x.split("/").map(y=>y.trim());return {b,g:g||b+"ing"}});
+  $("eN").value=src.N;$("eV").value=src.V;$("eA").value=src.A;$("eT").value=src.T||""}
 function pick(arr,k){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k)}
 function k(){const v=$("count").value;return v==="r"?2+Math.floor(Math.random()*2):+v}
 function draw(){
@@ -152,6 +157,7 @@ function draw(){
   pick(L.N,k()).forEach(w=>tray.push({id:++uid,t:"n",w}));
   pick(L.V,k()).forEach(o=>tray.push({id:++uid,t:"v",w:o.b,g:o.g,ing:false}));
   pick(L.A,k()).forEach(w=>tray.push({id:++uid,t:"a",w}));
+  pick(L.T,k()).forEach(w=>tray.push({id:++uid,t:"t",w}));
   $("aid").textContent="remix:2612."+String(Math.floor(Math.random()*90000)+10000);
   render();
 }
@@ -169,6 +175,7 @@ function render(){
   $("trayN").innerHTML=tray.filter(x=>x.t==="n").map(tile).join("");
   $("trayV").innerHTML=tray.filter(x=>x.t==="v").map(tile).join("");
   $("trayA").innerHTML=tray.filter(x=>x.t==="a").map(tile).join("");
+  $("trayT").innerHTML=tray.filter(x=>x.t==="t").map(tile).join("");
   $("title").innerHTML=title.map((x,i)=>`<button class="tile ${x.t}${i===sel?" sel":""}" draggable="true" data-i="${i}" aria-pressed="${i===sel}">${esc(word(x))}</button>`).join("");
   $("preview").textContent=title.length?titleText():"";
   $("left").disabled=sel<=0;$("right").disabled=sel<0||sel>=title.length-1;$("del").disabled=sel<0;
@@ -207,7 +214,7 @@ $("listing").addEventListener("click",e=>{const b=e.target.closest("[data-r]");i
 $("drawBtn").onclick=draw;
 $("addOwn").onclick=()=>{const v=$("own").value.trim();if(v){addFiller(v);$("own").value=""}};
 $("own").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("addOwn").click()}});
-$("applyLists").onclick=()=>{loadLists({N:$("eN").value,V:$("eV").value,A:$("eA").value});draw();toast("Lists updated")};
+$("applyLists").onclick=()=>{loadLists({N:$("eN").value,V:$("eV").value,A:$("eA").value,T:$("eT").value});draw();toast("Lists updated")};
 $("resetLists").onclick=()=>{loadLists(DEF);draw();toast("Defaults restored")};
 
 loadLists(DEF);draw();renderListing();
